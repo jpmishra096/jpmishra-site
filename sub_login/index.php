@@ -26,8 +26,14 @@ if ($user) {
       <p class="sub"><?= adm_h($user['email']) ?></p>
       <div class="auth-box">
         <strong>Your tools</strong>
-        <p><a href="/tools/qr-code-generator/">QR Code Generator</a>: free for everyone, no sign-in needed.</p>
-        <p>Anything shared with you personally will appear here.</p>
+        <ul class="tool-links">
+          <li><a href="/tools/qr-code-generator/">QR Code Generator</a><span>Links, PDFs, contacts, text, SMS, email and phone codes</span></li>
+          <li><a href="/tools/utm-link-builder/">UTM Link Builder</a><span>Campaign tags for your links, with a QR code</span></li>
+          <li><a href="/tools/meta-tag-previewer/">Meta Tag Previewer</a><span>See your page in Google and social shares</span></li>
+          <li><a href="/tools/word-counter/">Word Counter</a><span>Words, characters, reading time and limits</span></li>
+          <li><a href="/tools/">All free tools</a><span>Every public tool, including new ones</span></li>
+        </ul>
+        <p>Every public tool is available to your account, now and as more are added. Tools shared with you personally will appear here too.</p>
       </div>
       <form method="post" action="/sub_login/?v=logout">
         <input type="hidden" name="csrf" value="<?= adm_h(mem_csrf()) ?>">
@@ -40,7 +46,7 @@ if ($user) {
 /* ---------------- email confirmation link ---------------- */
 if ($v === 'verify') {
     $u = mem_token_user((string) ($_GET['t'] ?? ''), 'verify');
-    if ($u) { $u['status'] = 'active'; $u['verified'] = date('c'); unset($u['tokens']['verify']); mem_save($u); }
+    if ($u) { if (($u['status'] ?? 'pending') === 'pending') { $u['status'] = 'active'; } $u['verified'] = date('c'); unset($u['tokens']['verify']); mem_save($u); }
     mem_page('Confirm email', function () use ($u) { ?>
       <h1><?= $u ? 'Email confirmed' : 'Link not valid' ?></h1>
       <p class="sub"><?= $u ? 'Your account is ready.' : 'This link has expired or was already used. You can ask for a new one by registering again with the same email.' ?></p>
@@ -195,7 +201,7 @@ if ($v === 'reset') {
         elseif (!hash_equals($pw, (string) ($_POST['password2'] ?? "\0"))) { mem_rl_hit('rs-ip|' . $ip, 3600); $err = 'The two passwords do not match.'; }
         else {
             $u['hash'] = password_hash($pw, PASSWORD_DEFAULT);
-            $u['status'] = 'active';                                  // having the emailed link proves the address
+            if (($u['status'] ?? 'pending') === 'pending') { $u['status'] = 'active'; }   // the emailed link proves the address; paused or blocked stays as set
             $u['tokens'] = []; $u['pw_changed'] = date('c');
             mem_save($u);
             $done = true;
@@ -247,7 +253,9 @@ if ($post && isset($_POST['password'])) {
             $u['last_login'] = date('c'); mem_save($u);
             header('Location: /sub_login/'); exit;
         }
-        if ($good) { $pending = true; $err = 'Please confirm your email first. Use the link we sent, or register again with the same email for a new one.'; }
+        if ($good && ($u['status'] ?? '') === 'paused') { $err = 'Your account is paused for now. Please contact Jyoti to have it resumed.'; }
+        elseif ($good && ($u['status'] ?? '') === 'blocked') { $err = 'This account has been blocked. If you think this is a mistake, please contact Jyoti.'; }
+        elseif ($good) { $pending = true; $err = 'Please confirm your email first. Use the link we sent, or register again with the same email for a new one.'; }
         else { mem_rl_hit('lg-ip|' . $ip, 900); if ($emailKey !== '') { mem_rl_hit('lg-em|' . $emailKey, 900); } usleep(300000); $err = 'Email or password is not right.'; }
     }
 }

@@ -91,6 +91,20 @@ if ($v === 'chats' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+/* ---------- members: block, pause, resume, remove ---------- */
+if ($v === 'members' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $uid = (string) ($_POST['uid'] ?? ''); $do = (string) ($_POST['do'] ?? '');
+    $map = ['pause' => 'paused', 'block' => 'blocked', 'resume' => 'active'];
+    if (!adm_csrf_ok()) { $error = 'Session expired. Reload and try again.'; }
+    elseif ($do === 'remove') {
+        $em = adm_member_remove($uid);
+        if ($em !== '') { adm_audit('member_remove', 'success', $em); $notice = 'Removed ' . $em . '. They can register again if they wish.'; } else { $error = 'That member was not found.'; }
+    } elseif (isset($map[$do])) {
+        $em = adm_member_set($uid, $map[$do]);
+        if ($em !== '') { adm_audit('member_' . $do, 'success', $em); $notice = ['pause' => 'Paused', 'block' => 'Blocked', 'resume' => 'Resumed'][$do] . ': ' . $em . '.'; } else { $error = 'That member was not found.'; }
+    }
+}
+
 /* ---------- enquiries CSV ---------- */
 if ($v === 'enquiries' && isset($_GET['csv'])) {
     header('Content-Type: text/csv; charset=utf-8');
@@ -166,7 +180,39 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
                 <td><a href="/app_admin/?v=thoughts&amp;edit=<?= adm_h($p['slug']) ?>">Edit</a></td></tr>
             <?php endforeach; if (!$list) echo '<tr><td colspan="4">No thoughts yet.</td></tr>'; ?></table>
         <?php }
-    } elseif ($v === 'chats') {
+    } elseif ($v === 'members') {
+        $all = adm_member_list(); $f = (string) ($_GET['s'] ?? 'all'); $q = strtolower(trim((string) ($_GET['q'] ?? '')));
+        $n = ['active' => 0, 'pending' => 0, 'paused' => 0, 'blocked' => 0]; $new7 = 0;
+        foreach ($all as $m) { $n[$m['status']]++; if ((int) strtotime($m['created']) > time() - 604800) { $new7++; } }
+        $rows = array_values(array_filter($all, static fn($m) => ($f === 'all' || $m['status'] === $f) && ($q === '' || str_contains(strtolower($m['email'] . ' ' . $m['name']), $q))));
+        $fmt = static fn($t) => $t !== '' && ($ts = strtotime($t)) ? adm_when($ts) : '-'; ?>
+      <h1>Members</h1>
+      <p class="sub">People who created an account at the member sign-in. Paused and blocked members cannot sign in, and anyone signed in at the time loses access on their next click.</p>
+      <div class="cards">
+        <div class="card"><b><?= count($all) ?></b><span>Members in total</span></div>
+        <div class="card"><b><?= $n['active'] ?></b><span>Active</span></div>
+        <div class="card"><b><?= $n['pending'] ?></b><span>Waiting to confirm email</span></div>
+        <div class="card"><b><?= $n['paused'] ?></b><span>Paused</span></div>
+        <div class="card"><b><?= $n['blocked'] ?></b><span>Blocked</span></div>
+        <div class="card"><b><?= $new7 ?></b><span>Joined in the last 7 days</span></div>
+      </div>
+      <h2>All members</h2>
+      <p class="pills"><?php foreach (['all' => 'All', 'active' => 'Active', 'pending' => 'Waiting', 'paused' => 'Paused', 'blocked' => 'Blocked'] as $k => $l): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="/app_admin/?v=members&amp;s=<?= $k ?>"><?= $l ?></a><?php endforeach; ?></p>
+      <form method="get" action="/app_admin/" class="inline"><input type="hidden" name="v" value="members"><input type="hidden" name="s" value="<?= adm_h($f) ?>">
+        <input name="q" value="<?= adm_h($q) ?>" placeholder="Search by name or email" maxlength="80" style="max-width:320px"> <button class="btn ghost small" type="submit">Search</button></form>
+      <div class="scroll"><table><tr><th>Member</th><th>Status</th><th>Joined</th><th>Last sign-in</th><th>Actions</th></tr>
+      <?php foreach ($rows as $m): $st = $m['status']; ?>
+        <tr><td><strong><?= adm_h($m['name'] ?: '(no name)') ?></strong><br><span class="muted"><?= adm_h($m['email']) ?></span></td>
+          <td><span class="tag <?= $st === 'active' ? 'ok' : ($st === 'blocked' ? 'bad' : 'warn') ?>"><?= adm_h($st === 'pending' ? 'waiting' : $st) ?></span></td>
+          <td><?= adm_h($fmt($m['created'])) ?></td><td><?= adm_h($fmt($m['last_login'])) ?></td>
+          <td><div class="acts">
+            <?php foreach ([['resume', $st === 'active' ? '' : ($st === 'pending' ? 'Activate' : 'Resume'), ''], ['pause', in_array($st, ['active', 'pending'], true) ? 'Pause' : '', ''], ['block', $st === 'blocked' ? '' : 'Block', ''], ['remove', 'Remove', 'danger']] as [$act, $label, $cls]): if ($label === '') { continue; } ?>
+              <form class="inline" method="post" action="/app_admin/?v=members&amp;s=<?= adm_h($f) ?>"<?= $act === 'remove' ? ' data-confirm="Remove this member for good? Their account is deleted and they would have to register again."' : ($act === 'block' ? ' data-confirm="Block this member? They will not be able to sign in."' : '') ?>>
+                <input type="hidden" name="csrf" value="<?= adm_h(adm_csrf()) ?>"><input type="hidden" name="uid" value="<?= adm_h($m['uid']) ?>"><input type="hidden" name="do" value="<?= $act ?>">
+                <button class="btn small <?= $cls ?: 'ghost' ?>" type="submit"><?= adm_h($label) ?></button></form>
+            <?php endforeach; ?></div></td></tr>
+      <?php endforeach; if (!$rows) echo '<tr><td colspan="5">No members match.</td></tr>'; ?></table></div>
+    <?php } elseif ($v === 'chats') {
         $chats = adm_chat_list(); ?>
       <h1>Chat history</h1>
       <p class="sub">Questions people typed to the site assistant, newest first. Email addresses and long numbers are masked automatically. Details left through the chat's message flow are not stored here: they arrive as enquiries. Kept 90 days, then removed automatically.</p>
@@ -213,14 +259,15 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
       </div>
       <h2>Entries</h2>
       <p class="pills"><?php foreach (['all' => 'All', 'signins' => 'Sign-ins', 'failed' => 'Failed or blocked', 'actions' => 'Changes'] as $k => $l): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="/app_admin/?v=audit&amp;s=<?= $k ?>"><?= $l ?></a><?php endforeach; ?></p>
-      <div class="scroll"><table><tr><th>When</th><th>What</th><th>Result</th><th>Address</th><th>Forwarded</th><th>Browser</th></tr>
+      <div class="scroll"><table><tr><th>When</th><th>What</th><th>Page</th><th>Result</th><th>Address</th><th>Forwarded</th><th>Browser</th></tr>
       <?php foreach (array_slice($rows, 0, 500) as $r): $st = (string) ($r['status'] ?? ''); ?>
         <tr><td><?= adm_h(adm_when((int) ($r['t'] ?? 0))) ?></td>
           <td><?= adm_h(str_replace('_', ' ', (string) ($r['event'] ?? ''))) ?><?php if (!empty($r['detail'])): ?><br><small class="muted"><?= adm_h((string) $r['detail']) ?></small><?php endif; ?></td>
+          <td class="mono"><?= adm_h((string) (($r['page'] ?? '') ?: '-')) ?></td>
           <td><span class="tag <?= $st === 'success' ? 'ok' : ($st === 'failed' ? 'bad' : 'warn') ?>"><?= adm_h($st) ?></span></td>
           <td class="mono"><?= adm_h((string) ($r['ip'] ?? '')) ?></td><td class="mono"><?= adm_h((string) (($r['fwd'] ?? '') ?: '-')) ?></td>
           <td class="ua"><?= adm_h((string) ($r['ua'] ?? '')) ?></td></tr>
-      <?php endforeach; if (!$rows) echo '<tr><td colspan="6">Nothing recorded yet.</td></tr>'; ?></table></div>
+      <?php endforeach; if (!$rows) echo '<tr><td colspan="7">Nothing recorded yet.</td></tr>'; ?></table></div>
       <p class="muted">If "Address" shows the same number for everyone, your host's network sits in front of the site; the "Forwarded" column then holds the visitor's real address when the host passes it on.</p>
     <?php } elseif ($v === 'tools') { ?>
       <h1>Tools</h1>
@@ -248,7 +295,7 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
         $week = 0; $chat = 0;
         foreach ($msgs as $r) { if (strtotime((string) ($r['received_at'] ?? '')) > time() - 604800) { $week++; } if (($r['source'] ?? '') === 'Chat assistant') { $chat++; } }
         $posts = adm_post_list(); $pub = count(array_filter($posts, static fn($p) => $p['state'] === 'Published'));
-        $nChats = count(glob(adm_chat_dir() . '/*.json') ?: []); $aud = adm_audit_rows(); $failed = 0; $last = [];
+        $nChats = count(glob(adm_chat_dir() . '/*.json') ?: []); $nMem = count(glob(adm_members_dir() . '/*.json') ?: []); $aud = adm_audit_rows(); $failed = 0; $last = [];
         foreach ($aud as $r) { if (($r['event'] ?? '') === 'login') { if (($r['status'] ?? '') === 'success') { if (count($last) < 3) { $last[] = $r; } } else { $failed++; } } } ?>
       <h1>Overview</h1><p class="sub">Welcome back.</p>
       <div class="cards">
@@ -256,6 +303,7 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
         <div class="card"><b><?= $week ?></b><span>In the last 7 days</span></div>
         <div class="card"><b><?= $chat ?></b><span>From the chat assistant</span></div>
         <div class="card"><b><?= $pub ?></b><span>Published thoughts</span></div>
+        <div class="card"><b><?= $nMem ?></b><span><a href="/app_admin/?v=members">Members</a> with an account</span></div>
         <div class="card"><b><?= $nChats ?></b><span>Chat conversations</span></div>
         <div class="card"><b><?= $failed ?></b><span>Failed sign-ins, last 30 days</span></div>
       </div>

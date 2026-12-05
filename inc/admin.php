@@ -104,6 +104,7 @@ function adm_page(string $title, callable $body, bool $nav = true): void
   <nav>
     <a href="/app_admin/">Overview</a>
     <a href="/app_admin/?v=enquiries">Enquiries</a>
+    <a href="/app_admin/?v=members">Members</a>
     <a href="/app_admin/?v=chats">Chats</a>
     <a href="/app_admin/?v=thoughts">Thoughts</a>
     <a href="/app_admin/?v=tools">Tools</a>
@@ -214,7 +215,8 @@ function adm_audit(string $event, string $status, string $detail = ''): void
     $dir = adm_data_dir() . '/audit';
     if (!is_dir($dir)) { @mkdir($dir, 0750, true); }
     $c = adm_client();
-    $row = ['t' => time(), 'event' => $event, 'status' => $status, 'ip' => $c['ip'], 'fwd' => $c['fwd'],
+    $page = substr(preg_replace('/[\x00-\x1f]+/', '', (string) ($_SERVER['REQUEST_URI'] ?? '')) ?? '', 0, 200);
+    $row = ['t' => time(), 'event' => $event, 'status' => $status, 'ip' => $c['ip'], 'fwd' => $c['fwd'], 'page' => $page,
             'ua' => substr(preg_replace('/[\x00-\x1f]+/', ' ', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) ?? '', 0, 200),
             'detail' => substr($detail, 0, 200)];
     @file_put_contents(adm_audit_file(), json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
@@ -278,4 +280,51 @@ function adm_chat_purge(): int
     $n = 0;
     foreach (glob(adm_chat_dir() . '/*.json') ?: [] as $f) { if (@unlink($f)) { $n++; } }
     return $n;
+}
+
+
+/* ---------------- members (accounts made at /sub_login; files are written by inc/members.php) ---------------- */
+const ADM_MEMBER_STATES = ['pending', 'active', 'paused', 'blocked'];
+
+function adm_members_dir(): string { return adm_data_dir() . '/members'; }
+
+function adm_member_list(): array
+{
+    $out = [];
+    foreach (glob(adm_members_dir() . '/*.json') ?: [] as $f) {
+        $d = json_decode((string) @file_get_contents($f), true);
+        if (!is_array($d) || !preg_match('/^[a-f0-9]{32}$/', (string) ($d['uid'] ?? ''))) { continue; }
+        $out[] = ['uid' => $d['uid'], 'name' => (string) ($d['name'] ?? ''), 'email' => (string) ($d['email'] ?? ''),
+                  'status' => in_array($d['status'] ?? '', ADM_MEMBER_STATES, true) ? $d['status'] : 'pending',
+                  'created' => (string) ($d['created'] ?? ''), 'verified' => (string) ($d['verified'] ?? ''),
+                  'last_login' => (string) ($d['last_login'] ?? ''), 'changed' => (string) ($d['status_changed'] ?? '')];
+    }
+    usort($out, static fn($a, $b) => strcmp($b['created'], $a['created']));
+    return $out;
+}
+
+/** Sets a member's status. Returns the member's email on success, '' otherwise. */
+function adm_member_set(string $uid, string $status): string
+{
+    if (!preg_match('/^[a-f0-9]{32}$/', $uid) || !in_array($status, ADM_MEMBER_STATES, true)) { return ''; }
+    $f = adm_members_dir() . '/' . $uid . '.json';
+    if (!is_file($f)) { return ''; }
+    $fh = @fopen($f, 'c+'); if (!$fh) { return ''; }
+    flock($fh, LOCK_EX);
+    $d = json_decode((string) stream_get_contents($fh), true); $email = '';
+    if (is_array($d)) {
+        $d['status'] = $status; $d['status_changed'] = date('c'); $email = (string) ($d['email'] ?? '');
+        ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)); fflush($fh);
+    }
+    flock($fh, LOCK_UN); fclose($fh);
+    return $email;
+}
+
+/** Removes a member's account file. Returns the email on success, '' otherwise. */
+function adm_member_remove(string $uid): string
+{
+    if (!preg_match('/^[a-f0-9]{32}$/', $uid)) { return ''; }
+    $f = adm_members_dir() . '/' . $uid . '.json';
+    $d = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
+    return (is_array($d) && @unlink($f)) ? (string) ($d['email'] ?? '') : '';
 }

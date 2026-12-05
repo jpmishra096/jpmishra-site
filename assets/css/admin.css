@@ -44,3 +44,4 @@ button.link{background:none;color:var(--muted);padding:0;font-weight:400}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.pills a{padding:6px 14px;border:1px solid var(--line);border-radius:99px;color:var(--muted);text-decoration:none;font-size:.9rem}.pills a.on,.pills a:hover{color:var(--text);border-color:var(--acc)}
 .cards.tools{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.card.tl{display:grid;gap:8px;align-content:start}.card.tl b{font-size:1.05rem}.card.tl p{margin:0;color:var(--muted);font-size:.9rem}
 @media(max-width:640px){.turn{grid-template-columns:1fr}}
+.acts{display:flex;gap:6px;flex-wrap:wrap}

@@ -167,7 +167,7 @@ function mem_page(string $title, callable $body): void
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/admin.css?v=2">
 <link rel="stylesheet" href="/assets/css/captcha.css?v=1">
-<link rel="stylesheet" href="/assets/css/members.css?v=1">
+<link rel="stylesheet" href="/assets/css/members.css?v=2">
 </head><body class="auth-body">
 <main class="auth">
   <div class="auth-card">
