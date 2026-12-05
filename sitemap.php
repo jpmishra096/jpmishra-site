@@ -14,7 +14,7 @@ $urls = [[abs_url('/'), date('Y-m-d', max(filemtime(__DIR__ . '/index.html') ?: 
 foreach (['privacy.html', 'terms.html'] as $legal) {
     $urls[] = [abs_url('/' . $legal), date('Y-m-d', max(@filemtime(__DIR__ . '/' . $legal) ?: time(), 1)), '0.3'];
 }
-foreach (['tools/' => '0.8', 'tools/qr-code-generator/' => '0.9'] as $tp => $prio) {
+foreach (['tools/' => '0.8', 'tools/qr-code-generator/' => '0.9', 'tools/utm-link-builder/' => '0.8', 'tools/meta-tag-previewer/' => '0.8', 'tools/word-counter/' => '0.8'] as $tp => $prio) {
     $f = __DIR__ . '/' . $tp . 'index.html';
     $urls[] = [abs_url('/' . $tp), date('Y-m-d', max(@filemtime($f) ?: time(), 1)), $prio];
 }
