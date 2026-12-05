@@ -9,6 +9,7 @@ $notice = ''; $error = '';
 
 /* ---------- login / logout ---------- */
 if ($v === 'logout' && $_SERVER['REQUEST_METHOD'] === 'POST' && adm_csrf_ok()) {
+    adm_audit('logout', 'success');
     adm_session(); $_SESSION = []; session_destroy();
     header('Location: /app_admin/'); exit;
 }
@@ -18,13 +19,14 @@ if (!adm_logged_in()) {
     $lock = adm_locked();
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['password'])) {
         if ($hash === '') { $error = 'Login is not set up yet. See inc/admin-config.php.'; }
-        elseif ($lock > 0) { $error = 'Too many attempts. Try again in ' . (int) ceil($lock / 60) . ' minutes.'; }
-        elseif (adm_csrf_ok() && !cap_check_post(adm_data_dir())) { adm_fail_note(); $error = 'The digits did not match, or the code expired. Please try the new code.'; }
+        elseif ($lock > 0) { adm_audit('login', 'blocked', 'locked out after too many attempts'); $error = 'Too many attempts. Try again in ' . (int) ceil($lock / 60) . ' minutes.'; }
+        elseif (adm_csrf_ok() && !cap_check_post(adm_data_dir())) { adm_fail_note(); adm_audit('login', 'failed', 'picture code wrong or expired'); $error = 'The digits did not match, or the code expired. Please try the new code.'; }
         elseif (adm_csrf_ok() && password_verify((string) $_POST['password'], $hash)) {
             adm_session(); session_regenerate_id(true);
             $_SESSION['ok'] = true; $_SESSION['seen'] = time();
+            adm_audit('login', 'success');
             header('Location: /app_admin/' . (isset($_GET['v']) ? '?v=' . rawurlencode($v) : '')); exit;
-        } else { adm_fail_note(); usleep(400000); $error = 'That did not work.'; }
+        } else { adm_fail_note(); adm_audit('login', 'failed', adm_csrf_ok() ? 'wrong password' : 'session or form token invalid'); usleep(400000); $error = 'That did not work.'; }
     }
     adm_page('Sign in', function () use ($error, $lock) { ?>
       <div class="login">
@@ -49,7 +51,7 @@ if ($v === 'thoughts' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif (($_POST['do'] ?? '') === 'delete') {
         $slug = (string) ($_POST['slug'] ?? '');
         if (preg_match('/^[a-z0-9][a-z0-9-]{0,99}$/', $slug) && is_file(adm_posts_dir() . "/$slug.md")) {
-            @unlink(adm_posts_dir() . "/$slug.md"); $notice = 'Deleted.';
+            @unlink(adm_posts_dir() . "/$slug.md"); adm_audit('thought_delete', 'success', $slug); $notice = 'Deleted.';
         }
     } elseif (($_POST['do'] ?? '') === 'save') {
         $title = adm_one_line((string) ($_POST['title'] ?? ''));
@@ -66,8 +68,26 @@ if ($v === 'thoughts' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $dir = adm_posts_dir(); if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
             $txt = "---\ntitle: $title\ndate: $date\nexcerpt: $excerpt\ntags: $tags\ndraft: $draft\n---\n\n" . rtrim($body) . "\n";
             if (@file_put_contents("$dir/$slug.md", $txt, LOCK_EX) === false) { $error = 'Could not write the file. Check folder permissions.'; }
-            else { $notice = $draft === 'true' ? 'Saved as a draft.' : 'Saved. It is live on the Thoughts page if the date is today or earlier.'; unset($_GET['edit']); }
+            else { adm_audit('thought_save', 'success', $slug . ($draft === 'true' ? ' (draft)' : '')); $notice = $draft === 'true' ? 'Saved as a draft.' : 'Saved. It is live on the Thoughts page if the date is today or earlier.'; unset($_GET['edit']); }
         }
+    }
+}
+
+/* ---------- enquiries: delete ---------- */
+if ($v === 'enquiries' && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'delete') {
+    if (!adm_csrf_ok()) { $error = 'Session expired. Reload and try again.'; }
+    elseif (adm_message_delete((string) ($_POST['id'] ?? ''))) { adm_audit('enquiry_delete', 'success', (string) ($_POST['id'] ?? '')); $notice = 'Enquiry deleted.'; }
+    else { $error = 'That enquiry was not found. It may already be deleted.'; }
+}
+
+/* ---------- chats: delete ---------- */
+if ($v === 'chats' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!adm_csrf_ok()) { $error = 'Session expired. Reload and try again.'; }
+    elseif (($_POST['do'] ?? '') === 'delete') {
+        if (adm_chat_delete((string) ($_POST['sid'] ?? ''))) { adm_audit('chat_delete', 'success', (string) ($_POST['sid'] ?? '')); $notice = 'Conversation deleted.'; }
+        else { $error = 'That conversation was not found.'; }
+    } elseif (($_POST['do'] ?? '') === 'delete_all') {
+        $n = adm_chat_purge(); adm_audit('chat_delete_all', 'success', $n . ' conversations'); $notice = $n . ' conversation(s) deleted.';
     }
 }
 
@@ -106,6 +126,10 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
             <dt>Topic</dt><dd><?= adm_h((string) ($r['topic'] ?? '')) ?></dd>
             <dt>Requirement</dt><dd><?= adm_h((string) ($r['message'] ?? '')) ?></dd>
           </dl>
+          <form class="inline" method="post" action="/app_admin/?v=enquiries" data-confirm="Delete this enquiry for good? This cannot be undone.">
+            <input type="hidden" name="csrf" value="<?= adm_h(adm_csrf()) ?>"><input type="hidden" name="do" value="delete"><input type="hidden" name="id" value="<?= adm_h((string) ($r['_id'] ?? '')) ?>">
+            <p class="actions"><button class="btn danger small" type="submit">Delete this enquiry</button></p>
+          </form>
         </details>
       <?php endforeach;
     } elseif ($v === 'thoughts') {
@@ -142,25 +166,103 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
                 <td><a href="/app_admin/?v=thoughts&amp;edit=<?= adm_h($p['slug']) ?>">Edit</a></td></tr>
             <?php endforeach; if (!$list) echo '<tr><td colspan="4">No thoughts yet.</td></tr>'; ?></table>
         <?php }
-    } elseif ($v === 'tools') { ?>
-      <h1>Tools</h1>
-      <p class="sub">Reserved space for the private tools. Nothing here is linked from the public site.</p>
+    } elseif ($v === 'chats') {
+        $chats = adm_chat_list(); ?>
+      <h1>Chat history</h1>
+      <p class="sub">Questions people typed to the site assistant, newest first. Email addresses and long numbers are masked automatically. Details left through the chat's message flow are not stored here: they arrive as enquiries. Kept 90 days, then removed automatically.</p>
+      <?php if (!$chats) { echo '<p>No conversations yet.</p>'; } else { ?>
+      <form class="inline" method="post" action="/app_admin/?v=chats" data-confirm="Delete ALL chat conversations? This cannot be undone.">
+        <input type="hidden" name="csrf" value="<?= adm_h(adm_csrf()) ?>"><input type="hidden" name="do" value="delete_all">
+        <p><button class="btn danger small" type="submit">Delete all conversations</button> <span class="muted"><?= count($chats) ?> shown</span></p>
+      </form>
+      <?php } foreach ($chats as $c): $m = (array) ($c['msgs'] ?? []); $first = (string) (($m[0]['q'] ?? '') ?: '(no text)'); $blocked = false; foreach ($m as $x) { if (($x['a'] ?? '') === 'blocked') { $blocked = true; } } ?>
+        <details>
+          <summary><strong><?= adm_h(mb_strimwidth($first, 0, 70, '...')) ?></strong>
+            <?php if ($blocked): ?><span class="tag warn">asked about private areas</span><?php endif; ?>
+            <span class="tag"><?= count($m) ?> message<?= count($m) === 1 ? '' : 's' ?></span>
+            <small><?= adm_h(adm_when((int) ($c['started'] ?? 0))) ?></small></summary>
+          <?php foreach ($m as $x): ?>
+            <dl class="turn">
+              <dt>Visitor</dt><dd><?= adm_h((string) ($x['q'] ?? '')) ?></dd>
+              <dt>Assistant</dt><dd><span class="tag"><?= adm_h((string) ($x['a'] ?? '')) ?></span> <?= adm_h((string) ($x['r'] ?? '')) ?></dd>
+            </dl>
+          <?php endforeach; ?>
+          <p class="muted">Session <span class="mono"><?= adm_h(substr((string) $c['sid'], 0, 8)) ?></span> | last message <?= adm_h(adm_when((int) ($c['updated'] ?? 0))) ?></p>
+          <form class="inline" method="post" action="/app_admin/?v=chats" data-confirm="Delete this conversation for good?">
+            <input type="hidden" name="csrf" value="<?= adm_h(adm_csrf()) ?>"><input type="hidden" name="do" value="delete"><input type="hidden" name="sid" value="<?= adm_h((string) $c['sid']) ?>">
+            <button class="btn danger small" type="submit">Delete this conversation</button>
+          </form>
+        </details>
+      <?php endforeach;
+    } elseif ($v === 'audit') {
+        $all = adm_audit_rows(); $f = (string) ($_GET['s'] ?? 'all');
+        $rows = array_values(array_filter($all, static function ($r) use ($f) {
+            if ($f === 'signins') { return in_array($r['event'] ?? '', ['login', 'logout'], true); }
+            if ($f === 'failed') { return in_array($r['status'] ?? '', ['failed', 'blocked'], true); }
+            if ($f === 'actions') { return !in_array($r['event'] ?? '', ['login', 'logout'], true); }
+            return true;
+        }));
+        $ok = 0; $bad = 0; $ips = [];
+        foreach ($all as $r) { if (($r['event'] ?? '') === 'login') { if (($r['status'] ?? '') === 'success') { $ok++; $ips[$r['ip'] ?? ''] = 1; } else { $bad++; } } } ?>
+      <h1>Audit log</h1>
+      <p class="sub">Every sign-in attempt and every change made here, with the address it came from. Kept for 30 days, then removed automatically. Times are in IST.</p>
       <div class="cards">
-        <?php foreach (['QR code generator', 'Name card (vCard) QR generator', 'Social post scheduler', 'Customer billing', 'Client logins'] as $t): ?>
+        <div class="card"><b><?= $ok ?></b><span>Successful sign-ins (30 days)</span></div>
+        <div class="card"><b><?= $bad ?></b><span>Failed or blocked attempts</span></div>
+        <div class="card"><b><?= count($ips) ?></b><span>Addresses that signed in</span></div>
+      </div>
+      <h2>Entries</h2>
+      <p class="pills"><?php foreach (['all' => 'All', 'signins' => 'Sign-ins', 'failed' => 'Failed or blocked', 'actions' => 'Changes'] as $k => $l): ?><a class="<?= $f === $k ? 'on' : '' ?>" href="/app_admin/?v=audit&amp;s=<?= $k ?>"><?= $l ?></a><?php endforeach; ?></p>
+      <div class="scroll"><table><tr><th>When</th><th>What</th><th>Result</th><th>Address</th><th>Forwarded</th><th>Browser</th></tr>
+      <?php foreach (array_slice($rows, 0, 500) as $r): $st = (string) ($r['status'] ?? ''); ?>
+        <tr><td><?= adm_h(adm_when((int) ($r['t'] ?? 0))) ?></td>
+          <td><?= adm_h(str_replace('_', ' ', (string) ($r['event'] ?? ''))) ?><?php if (!empty($r['detail'])): ?><br><small class="muted"><?= adm_h((string) $r['detail']) ?></small><?php endif; ?></td>
+          <td><span class="tag <?= $st === 'success' ? 'ok' : ($st === 'failed' ? 'bad' : 'warn') ?>"><?= adm_h($st) ?></span></td>
+          <td class="mono"><?= adm_h((string) ($r['ip'] ?? '')) ?></td><td class="mono"><?= adm_h((string) (($r['fwd'] ?? '') ?: '-')) ?></td>
+          <td class="ua"><?= adm_h((string) ($r['ua'] ?? '')) ?></td></tr>
+      <?php endforeach; if (!$rows) echo '<tr><td colspan="6">Nothing recorded yet.</td></tr>'; ?></table></div>
+      <p class="muted">If "Address" shows the same number for everyone, your host's network sits in front of the site; the "Forwarded" column then holds the visitor's real address when the host passes it on.</p>
+    <?php } elseif ($v === 'tools') { ?>
+      <h1>Tools</h1>
+      <p class="sub">Everything you have built, in one place. The first group is live and public; the rest is on the way.</p>
+      <h2>Live and public</h2>
+      <div class="cards tools">
+        <?php foreach ([
+            ['QR Code Generator', '/tools/qr-code-generator/', 'URL, PDF, contact, text, SMS, email and phone codes. PNG, JPG, SVG.'],
+            ['UTM Link Builder', '/tools/utm-link-builder/', 'Campaign tags, tidy values, copy link and QR code.'],
+            ['Meta Tag Previewer', '/tools/meta-tag-previewer/', 'Google and social previews, pixel-width check, HTML tags.'],
+            ['Word Counter', '/tools/word-counter/', 'Words, characters, reading time, keywords, platform limits.'],
+            ['Free tools page', '/tools/', 'The public page that lists all of them.'],
+            ['Member sign-in', '/sub_login/', 'Register, sign in and password reset for customers and friends.'],
+        ] as [$n, $u, $d]): ?>
+          <div class="card tl"><b><?= adm_h($n) ?></b><p><?= adm_h($d) ?></p><p><a class="btn small" href="<?= adm_h($u) ?>" target="_blank" rel="noopener">Open</a> <span class="tag ok">Live</span></p></div>
+        <?php endforeach; ?>
+      </div>
+      <h2>Planned</h2>
+      <div class="cards tools">
+        <?php foreach (['Social post scheduler', 'Customer billing', 'Client area'] as $t): ?>
           <div class="card tool"><span><?= adm_h($t) ?></span><span class="tag">Planned</span></div>
         <?php endforeach; ?>
       </div>
     <?php } else {
         $week = 0; $chat = 0;
         foreach ($msgs as $r) { if (strtotime((string) ($r['received_at'] ?? '')) > time() - 604800) { $week++; } if (($r['source'] ?? '') === 'Chat assistant') { $chat++; } }
-        $posts = adm_post_list(); $pub = count(array_filter($posts, static fn($p) => $p['state'] === 'Published')); ?>
+        $posts = adm_post_list(); $pub = count(array_filter($posts, static fn($p) => $p['state'] === 'Published'));
+        $nChats = count(glob(adm_chat_dir() . '/*.json') ?: []); $aud = adm_audit_rows(); $failed = 0; $last = [];
+        foreach ($aud as $r) { if (($r['event'] ?? '') === 'login') { if (($r['status'] ?? '') === 'success') { if (count($last) < 3) { $last[] = $r; } } else { $failed++; } } } ?>
       <h1>Overview</h1><p class="sub">Welcome back.</p>
       <div class="cards">
         <div class="card"><b><?= count($msgs) ?></b><span>Enquiries in total</span></div>
         <div class="card"><b><?= $week ?></b><span>In the last 7 days</span></div>
         <div class="card"><b><?= $chat ?></b><span>From the chat assistant</span></div>
         <div class="card"><b><?= $pub ?></b><span>Published thoughts</span></div>
+        <div class="card"><b><?= $nChats ?></b><span>Chat conversations</span></div>
+        <div class="card"><b><?= $failed ?></b><span>Failed sign-ins, last 30 days</span></div>
       </div>
+      <h2>Recent sign-ins</h2>
+      <table><tr><th>When</th><th>Address</th><th>Browser</th></tr>
+      <?php foreach ($last as $r): ?><tr><td><?= adm_h(adm_when((int) $r['t'])) ?></td><td class="mono"><?= adm_h((string) $r['ip']) ?></td><td class="ua"><?= adm_h((string) $r['ua']) ?></td></tr><?php endforeach; if (!$last) echo '<tr><td colspan="3">Nothing recorded yet.</td></tr>'; ?></table>
+      <p><a href="/app_admin/?v=audit">Open the full audit log</a></p>
       <h2>Latest enquiries</h2>
       <table><tr><th>When</th><th>Name</th><th>Source</th><th>Email</th></tr>
       <?php foreach (array_slice($msgs, 0, 5) as $r): ?>

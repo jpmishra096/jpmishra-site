@@ -96,3 +96,11 @@ ErrorDocument 404 /404.html
     Header always set X-Robots-Tag "noindex, nofollow"
   </If>
 </IfModule>
+
+# --- llms.txt: plain text for AI assistants ----------------------------------
+<Files "llms.txt">
+  <IfModule mod_headers.c>
+    Header set Content-Type "text/plain; charset=utf-8"
+    Header set Cache-Control "public, max-age=3600"
+  </IfModule>
+</Files>

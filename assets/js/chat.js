@@ -1,5 +1,7 @@
 /* JP's assistant. A scripted, on-page assistant: it answers from the knowledge base below,
-   which is written from Jyoti's published profile. Nothing is sent anywhere. */
+   which is written from Jyoti's published profile. Free-chat questions are saved (emails and
+   numbers masked) so Jyoti can improve the answers; lead details go only through the message flow.
+   It never gives out anything about private or sign-in areas: see GUARD below. */
 (function () {
   "use strict";
   var doc = document;
@@ -152,20 +154,20 @@
       a: ["For partnerships, collaborations or speaking, choose \"A partnership or collaboration\" in the form and describe the idea. Note that unsolicited guest-post and link-building offers aren't the kind of thing that gets a reply."],
       go: true, next: ["How do I get in touch?"] },
 
-    { id: "qrtool", keys: ["qr", "qr code", "qrcode", "qr generator", "free tool", "free tools", "tools page", "generator"], w: 4,
-      a: ["There's a free QR code generator on this site. It makes codes for a link, PDF, contact card, text, SMS, email or phone number, and you can download them as PNG, JPG or SVG. No ads, no sign-up, and nothing you type is stored: it all happens in your browser. Open it from the gear icon at the top right, or go to Free tools."],
-      next: ["What does Jyoti do?"] },
+    { id: "freetools", keys: ["qr", "qr tool", "utm tool", "meta tool", "your tools", "free online tools", "online tools", "qr code", "qrcode", "qr generator", "free tool", "free tools", "tools page", "generator", "utm", "utm builder", "utm link", "campaign url", "campaign link", "link builder", "meta tag", "meta tags", "meta description", "title tag", "serp", "snippet preview", "word counter", "word count", "character count", "character counter", "reading time", "keyword density", "free utility", "utilities"], w: 4,
+      a: ["There are four free tools on this site, all open to everyone, with no ads and no sign-up:", "1. QR Code Generator (link, PDF, contact card, text, SMS, email, phone; PNG, JPG or SVG). 2. UTM Link Builder (campaign tags for your links, plus a QR code). 3. Meta Tag Previewer (see your title and description as Google and social apps show them). 4. Word Counter (words, characters, reading time and limits for X, SMS and ads).", "Nothing you type is stored: it all happens in your browser. Open them from the gear icon at the top right, or go to the Free tools page."],
+      next: ["What does Jyoti do?", "How do I get in touch?"] },
 
     { id: "insights", keys: ["blog", "insights", "thoughts", "opinions", "your views", "his views", "articles", "writing", "newsletter", "read", "posts", "rss"], w: 3,
       a: ["Thoughts is where Jyoti shares opinions and notes from the work. Once he has published something, a Thoughts link appears in the navigation and a feed becomes available."],
       next: ["What are his principles?"] },
 
-    { id: "privacy", keys: ["privacy", "data", "cookies", "tracking", "stored", "gdpr", "consent", "analytics consent", "terms"], w: 3,
-      a: ["Your questions stay in your browser; the assistant does not store or send them. If you choose to leave a message through the chat, the name, email, phone, website and requirement you give are sent to Jyoti only, and used only to reply. Analytics, if enabled, load only after you accept. The Privacy and Terms pages in the footer have the plain-language details."],
+    { id: "privacy", keys: ["privacy", "data", "cookies", "tracking", "stored", "gdpr", "consent", "analytics consent", "terms", "saved", "recorded", "log", "logs", "history"], w: 3,
+      a: ["Questions you type to me are saved so Jyoti can see what people ask and improve my answers. Email addresses and long numbers are masked automatically, and conversations are removed after a while, so please keep private details out of the chat. If you choose to leave a message, the name, email, phone, website and requirement you give go to Jyoti only, and are used only to reply.", "Analytics, if enabled, load only after you accept. The free tools store nothing. The Privacy and Terms pages in the footer have the plain-language details."],
       next: ["How do I get in touch?"] },
 
     { id: "site", keys: ["how was this built", "who built this", "website", "this site", "this website", "tech", "built with", "fast", "speed"], w: 2,
-      a: ["This site is deliberately light: plain HTML, CSS and JavaScript with a little PHP for the contact form and the Insights section. No heavy frameworks, no trackers before consent, and it works with motion turned off."],
+      a: ["This site is deliberately light: plain HTML, CSS and JavaScript with a little PHP for the contact form, the Insights section and a few free tools. No heavy frameworks, no trackers before consent, and it works with motion turned off."],
       next: ["How do I get in touch?"] },
 
     { id: "thanks", keys: ["thanks", "thank you", "thx", "great", "awesome", "perfect", "nice", "cool", "helpful"], w: 2,
@@ -176,6 +178,14 @@
       a: ["Take care. The assistant stays here if you think of anything else."],
       next: [] }
   ];
+
+  /* Anything about private, admin or sign-in areas gets a fixed, safe answer. Never add addresses here. */
+  var GUARD = /\b(admin|administrator|app_\w*|sub_\w*|wp-?admin|wp-?login|phpmyadmin|cpanel|hpanel|control panel|back-?end|log ?in|login|sign ?in|logon|member'?s? (area|portal|page)|client (portal|area|page)|private (area|page|url|link|section)|hidden (page|url|link|section)|password|credentials|hash\.php|secret url)\b/i;
+  var BLOCKED = {
+    id: "blocked",
+    a: ["I can't help with private or sign-in areas, and I don't share any addresses for them. If you need access to something, please send Jyoti a message and he'll reply himself.", "For reference, the free tools on this site need no account at all."],
+    next: ["Tell me about the free tools", "How do I get in touch?"], go: true
+  };
 
   var FALLBACK = {
     a: ["I only know what's published on this site, and I don't have a good answer to that one. Here's what I can help with, or you can send Jyoti the question directly. " + CONTACT + "."],
@@ -195,7 +205,7 @@
   }
   var NEXT_MAP = {
     "show me the results": "results", "what does jyoti do?": "expertise", "how does he work?": "approach", "what tools does he use?": "tools",
-    "how do i get in touch?": "contact", "what's his journey?": "journey", "tell me about seo, aeo and geo": "seo", "tell me about seo": "seo",
+    "how do i get in touch?": "contact", "tell me about the free tools": "freetools", "what's his journey?": "journey", "tell me about seo, aeo and geo": "seo", "tell me about seo": "seo",
     "what are aeo and geo?": "aeo", "ai marketing systems": "ai", "paid media": "paid", "go-to-market": "gtm", "automation and crm": "automation",
     "dashboards and apps": "apps", "ui/ux and web design": "design", "branding and creative": "brand", "about the budget": "budget", "about the team": "team", "which industries?": "sectors", "what regions?": "regions",
     "what are his principles?": "principles", "how did organic grow 15x?": "seo", "what happens after i send it?": "after", "can i discuss under nda?": "nda"
@@ -209,6 +219,23 @@
   }
 
   /* ---------- UI ---------- */
+  /* ---------- Saved questions (for the private area) ---------- */
+  var sid = (function () {
+    try { var k = sessionStorage.getItem("jpc"); if (k && /^[a-f0-9]{24}$/.test(k)) return k; } catch (e) {}
+    var a = new Uint8Array(12), h = "", i;
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (i = 0; i < 12; i++) a[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < 12; i++) h += ("0" + a[i].toString(16)).slice(-2);
+    try { sessionStorage.setItem("jpc", h); } catch (e) {}
+    return h;
+  })();
+  function logChat(q, id, answer) {
+    if ((window.SITE || {}).chatLog === false || !window.fetch) return;
+    try {
+      fetch("/api/chatlog.php", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", keepalive: true,
+        body: JSON.stringify({ sid: sid, q: String(q).slice(0, 300), a: id, r: String(answer || "").slice(0, 300) }) }).catch(function () {});
+    } catch (e) {}
+  }
+
   var busy = false, lastEntry = null, lastQuestion = "", opened = false, greeted = false;
 
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -227,7 +254,10 @@
   function addMe(text) { var m = el("div", "msg me", text); log.appendChild(m); scrollDown(); }
   function typing() { var m = el("div", "msg bot"); var t = el("span", "typing"); t.appendChild(el("i")); t.appendChild(el("i")); t.appendChild(el("i")); m.appendChild(t); log.appendChild(m); scrollDown(); return m; }
 
+  var PRIVATE_PATH = /\/?(app_[a-z_]*|sub_login)\/?/gi;
+  function scrub(t) { return String(t).replace(PRIVATE_PATH, ""); }
   function stream(bubble, paras, done) {
+    paras = paras.map(scrub);
     bubble.textContent = "";
     var i = 0;
     function nextPara() {
@@ -274,10 +304,12 @@
     if (lead && q.toLowerCase() === "use the form") { return formHandoff(); }
     if (lead) return leadInput(q);
     lastQuestion = q;
+    if (GUARD.test(q)) { lastEntry = null; logChat(q, "blocked", BLOCKED.a[0]); return reply(BLOCKED, q); }
     var more = /^(more|tell me more|elaborate|go on|details|continue)\b/i.test(q) && lastEntry && lastEntry.more;
     var entry = more ? lastEntry : find(q);
     if (!entry) entry = { a: FALLBACK.a, next: FALLBACK.next, go: true };
     else if (!more) lastEntry = entry;
+    logChat(q, entry.id || "fallback", (entry.a && entry.a[0]) || "");
     reply(entry, q);
   }
 
@@ -423,7 +455,7 @@
     if (!greeted) {
       greeted = true;
       var m = el("div", "msg bot"); log.appendChild(m);
-      stream(m, ["Hi, I'm the assistant on Jyoti's site. I'm automated, so I answer from what's published here: what he does, what he's achieved, and how he works.", "What would you like to know?"], function () { setChips(START, false); });
+      stream(m, ["Hi, I'm the assistant on Jyoti's site. I'm automated, so I answer from what's published here: what he does, what he's achieved, and how he works.", "What would you like to know? (Questions you type here are saved to improve my answers, so please keep private details out.)"], function () { setChips(START, false); });
     }
     setTimeout(function () { input.focus(); }, 60);
   }
