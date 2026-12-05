@@ -18,6 +18,7 @@ window.SITE = {
   /* ANALYTICS (loaded ONLY after a visitor accepts the consent banner).
      Leave "" to disable. GA4 looks like "G-XXXXXXXXXX"; Clarity is a short project id. */
   analytics: {
+    gtmId: "GTM-WH7JB445",      // Google Tag Manager container (load GA4 etc. from inside GTM, not here too)
     ga4Id: "",
     clarityId: ""
   },

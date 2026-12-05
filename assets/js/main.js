@@ -163,12 +163,18 @@
      ANALYTICS CONSENT (GA4 / Clarity load only after "Accept")
      ========================================================================== */
   var A = C.analytics || {};
-  var hasAnalytics = !!(A.ga4Id || A.clarityId);
+  var hasAnalytics = !!(A.gtmId || A.ga4Id || A.clarityId);
 
   function loadScript(src) {
     var s = doc.createElement("script"); s.async = true; s.src = src; doc.head.appendChild(s);
   }
   function startAnalytics() {
+    if (A.gtmId && !window.__gtm) {
+      window.__gtm = true;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+      loadScript("https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(A.gtmId));
+    }
     if (A.ga4Id && !window.__ga4) {
       window.__ga4 = true;
       window.dataLayer = window.dataLayer || [];

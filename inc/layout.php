@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /** Shared page chrome for PHP-rendered pages. Mirrors the markup of index.html. */
 
-const ASSET_V = '9';
+const ASSET_V = '10';
 
 function render_head(array $m): void
 {
