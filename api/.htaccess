@@ -1,0 +1,11 @@
+# Contact API: never cache, never index, only needed methods.
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-store"
+  Header set X-Robots-Tag "noindex"
+</IfModule>
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(config\.php)$">
+    # config.php is only ever included by contact.php, never requested directly.
+    Require all denied
+  </FilesMatch>
+</IfModule>

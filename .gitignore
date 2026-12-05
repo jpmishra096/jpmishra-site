@@ -1,0 +1,31 @@
+# Never commit secrets or live data
+api/_data/*
+!api/_data/index.html
+!api/_data/.htaccess
+private/
+*.log
+*.jsonl
+.DS_Store
+Thumbs.db
+
+# One-time password helper: keep it out of git so it can never be deployed by accident
+app_admin/hash.php
+
+# local only
+_to_delete/
+logo-final/
+*.zip
+Organise-JPMishra.ps1
+
+
+# tool folders
+.agents/
+.claude/
+.git-old/
+node_modules/
+
+api/config.php
+inc/admin-config.php
+
+api/config.php
+inc/admin-config.php

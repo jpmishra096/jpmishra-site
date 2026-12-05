@@ -1,0 +1,98 @@
+# ==========================================================================
+# jpmishra.com - Apache/LiteSpeed rules for Hostinger shared hosting (hPanel).
+# Every block is optional: if a module is missing, the site still works.
+# ==========================================================================
+
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+# --- Canonical host + HTTPS (enable once the SSL certificate is active in hPanel) -------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://jpmishra.com%{REQUEST_URI} [L,R=301]
+
+  RewriteCond %{HTTP_HOST} ^www\.jpmishra\.com$ [NC]
+  RewriteRule ^ https://jpmishra.com%{REQUEST_URI} [L,R=301]
+
+  # One address per page: /index.html and /index.php go to /
+  RewriteCond %{THE_REQUEST} \s/index\.(html|php)[\s?]
+  RewriteRule ^index\.(html|php)$ https://jpmishra.com/ [L,R=301]
+
+  # --- Insights (the only dynamic part of the site) ---
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^insights/(feed\.xml|latest\.json)$ insights/index.php?r=$1 [L,QSA]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^insights/tag/([a-z0-9-]+)/?$ insights/index.php?r=tag&tag=$1 [L,QSA]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^insights/([a-z0-9-]+)/?$ insights/index.php?r=post&slug=$1 [L,QSA]
+
+  # Sitemap that includes every published post
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+</IfModule>
+
+# --- Security headers ------------------------------------------------------
+# CSP allows only this site's own files, plus (only if you enable them in assets/js/config.js)
+# Google Analytics, Microsoft Clarity and Cloudflare Turnstile.
+<IfModule mod_headers.c>
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms; frame-src https://challenges.cloudflare.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  # Uncomment after confirming HTTPS works on every page (browsers remember this for a long time):
+  # Header always set Strict-Transport-Security "max-age=15552000; includeSubDomains"
+</IfModule>
+
+# --- Compression -----------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/xml application/rss+xml image/svg+xml text/plain
+</IfModule>
+
+# --- Browser caching (CSS/JS carry ?v=2: bump the number in the HTML/PHP when you change them) ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType text/html "access plus 10 minutes"
+</IfModule>
+
+# --- Hide dotfiles and source-only files ------------------------------------
+<FilesMatch "^\.(?!well-known)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<FilesMatch "\.(md|log|jsonl|key|sh|bak)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+# --- Private area: never indexed, never listed in robots.txt (listing it there would advertise it) ---
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/(app_|sub_)#">
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+  </If>
+</IfModule>
+# Keep internal PHP/content folders closed to direct requests.
+<IfModule mod_rewrite.c>
+  RewriteRule ^(inc|content|docs)/ - [F,L]
+</IfModule>
+
+# The form handler is not a page: keep it out of every index.
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#^/api/#">
+    Header always set X-Robots-Tag "noindex, nofollow"
+  </If>
+</IfModule>

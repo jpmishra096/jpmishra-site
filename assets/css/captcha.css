@@ -1,0 +1,9 @@
+/* Captcha widget. Works on the public site (uses its variables) and in the private pages (fallbacks). */
+.cap-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cap-img { display: block; width: 190px; max-width: 100%; height: auto; aspect-ratio: 190 / 70; border-radius: 10px; border: 1px solid var(--line, #1e4538); background: #eef4f0; }
+.cap-img.loading { opacity: .45; }
+.cap-new { width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #1e4538); background: transparent; color: var(--text, #edf3ef); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.cap-new:hover, .cap-new:focus-visible { border-color: var(--accent, #5fd9aa); color: var(--accent, #5fd9aa); outline: none; }
+.cap input[name="captcha_answer"] { max-width: 190px; letter-spacing: .35em; font-variant-numeric: tabular-nums; }
+.cap-msg { color: var(--bad, #ff9b8a); }
+.msg.cap-msg .cap-img { margin-top: 8px; }

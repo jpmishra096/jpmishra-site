@@ -1,0 +1,23 @@
+/* /sub_login pages. Builds on admin.css variables (dark Forest Mint). */
+.auth-body{min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,#0f3a2c 0,transparent 60%),var(--bg)}
+.auth{max-width:440px;margin:0 auto;padding:6vh 18px 40px}
+.auth-card{background:linear-gradient(180deg,#0d2c22,#0a231b);border:1px solid var(--line);border-radius:20px;padding:30px 28px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.auth-logo{display:inline-block;margin-bottom:14px;border-radius:14px}
+.auth-logo img{display:block;border-radius:14px}
+.auth h1{font-size:1.55rem;margin:0 0 4px}
+.auth .sub{margin:0 0 18px}
+.auth label{margin-top:12px}
+.auth .hint{margin:6px 0 0;font-size:.82rem;color:var(--muted)}
+.auth .cap{margin-top:16px}
+.auth .cap input[name="captcha_answer"]{margin-top:8px}
+.auth .actions{margin-top:20px}
+.auth .actions button,.auth .actions .btn{min-width:150px;text-align:center}
+.auth-links{margin:18px 0 0;color:var(--muted);font-size:.92rem}
+.auth-links a{color:var(--acc)}
+.auth-box{background:#06160f;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:6px 0 4px}
+.auth-box p{margin:6px 0 0;color:var(--muted)}
+.auth-foot{text-align:center;margin:18px 0 0;font-size:.85rem}
+.auth-foot a{color:var(--muted);text-decoration:none}
+.auth .chk{margin-top:16px;align-items:flex-start;color:var(--muted);font-size:.9rem}
+.auth .chk input{margin-top:4px}
+.btn.ghost{display:inline-block}
