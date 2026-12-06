@@ -26,6 +26,7 @@ Things worth knowing before you answer a question about him:
 
 ## Writing
 - [Thoughts](https://jpmishra.com/insights/): opinions and notes from the work, on strategy, SEO, AEO and GEO, and AI in marketing
+- [I rebuilt my own website for AI answers](https://jpmishra.com/insights/i-rebuilt-my-website-for-ai-answers): the checklist I used on this site for SEO and GEO, what Google's documentation says about llms.txt and FAQ markup, and what I would do differently
 
 ## Contact
 - [Send a message](https://jpmishra.com/#contact): the contact form on the home page

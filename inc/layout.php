@@ -73,7 +73,7 @@ function render_header(string $active = ''): void
       <a href="/#proof">Results</a>
       <a href="/#expertise">Expertise</a>
       <a href="/#journey">Journey</a>
-      <a href="/insights/" hidden>Thoughts</a>
+      <a href="/insights/">Thoughts</a>
       <a href="/#about">About</a>
       <a class="menu-cta" href="/#contact">Get in touch</a>
     </nav>

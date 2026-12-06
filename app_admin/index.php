@@ -62,11 +62,13 @@ if ($v === 'thoughts' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $excerpt = adm_one_line((string) ($_POST['excerpt'] ?? ''));
         $body = str_replace("\r\n", "\n", (string) ($_POST['body'] ?? ''));
         $draft = !empty($_POST['draft']) ? 'true' : 'false';
+        $image = trim((string) ($_POST['image'] ?? ''));
+        if ($image !== '' && (!preg_match('#^/assets/[A-Za-z0-9/_.-]{1,150}$#', $image) || strpos($image, '..') !== false)) { $image = ''; }
         if ($title === '' || $slug === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || trim($body) === '') {
             $error = 'Title, date and body are required.'; $_GET['edit'] = $slug ?: 'new';
         } else {
             $dir = adm_posts_dir(); if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
-            $txt = "---\ntitle: $title\ndate: $date\nexcerpt: $excerpt\ntags: $tags\ndraft: $draft\n---\n\n" . rtrim($body) . "\n";
+            $txt = "---\ntitle: $title\ndate: $date\nexcerpt: $excerpt\ntags: $tags\n" . ($image !== '' ? "image: $image\n" : '') . "draft: $draft\n---\n\n" . rtrim($body) . "\n";
             if (@file_put_contents("$dir/$slug.md", $txt, LOCK_EX) === false) { $error = 'Could not write the file. Check folder permissions.'; }
             else { adm_audit('thought_save', 'success', $slug . ($draft === 'true' ? ' (draft)' : '')); $notice = $draft === 'true' ? 'Saved as a draft.' : 'Saved. It is live on the Thoughts page if the date is today or earlier.'; unset($_GET['edit']); }
         }
@@ -149,11 +151,11 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
     } elseif ($v === 'thoughts') {
         $edit = $_GET['edit'] ?? null;
         if ($edit !== null) {
-            $m = ['title' => '', 'date' => date('Y-m-d'), 'excerpt' => '', 'tags' => '', 'draft' => 'true']; $body = ''; $slug = '';
+            $m = ['title' => '', 'date' => date('Y-m-d'), 'excerpt' => '', 'tags' => '', 'image' => '', 'draft' => 'true']; $body = ''; $slug = '';
             if ($edit !== 'new' && preg_match('/^[a-z0-9][a-z0-9-]{0,99}$/', (string) $edit) && is_file(adm_posts_dir() . "/$edit.md")) {
                 [$m, $body] = adm_parse((string) file_get_contents(adm_posts_dir() . "/$edit.md")); $slug = (string) $edit;
             }
-            if ($_SERVER['REQUEST_METHOD'] === 'POST') { $m = ['title' => $_POST['title'] ?? '', 'date' => $_POST['date'] ?? '', 'excerpt' => $_POST['excerpt'] ?? '', 'tags' => $_POST['tags'] ?? '', 'draft' => !empty($_POST['draft']) ? 'true' : 'false']; $body = (string) ($_POST['body'] ?? ''); $slug = (string) ($_POST['slug'] ?? ''); }
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') { $m = ['title' => $_POST['title'] ?? '', 'date' => $_POST['date'] ?? '', 'excerpt' => $_POST['excerpt'] ?? '', 'tags' => $_POST['tags'] ?? '', 'image' => $_POST['image'] ?? '', 'draft' => !empty($_POST['draft']) ? 'true' : 'false']; $body = (string) ($_POST['body'] ?? ''); $slug = (string) ($_POST['slug'] ?? ''); }
             ?>
             <h1><?= $slug ? 'Edit thought' : 'New thought' ?></h1>
             <p class="sub">Write in Markdown. Headings with ##, lists with - , bold with **.</p>
@@ -166,6 +168,7 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
               </div>
               <label for="e">Summary (one or two sentences, shown on cards)</label><input id="e" name="excerpt" value="<?= adm_h((string) ($m['excerpt'] ?? '')) ?>" maxlength="240">
               <label for="g">Tags (comma separated)</label><input id="g" name="tags" value="<?= adm_h((string) ($m['tags'] ?? '')) ?>">
+              <label for="im">Featured image (optional, a path such as /assets/img/insights/name.png)</label><input id="im" name="image" value="<?= adm_h((string) ($m['image'] ?? '')) ?>" maxlength="160" placeholder="/assets/img/insights/featured.png">
               <label for="b">Body</label><textarea id="b" name="body" required><?= adm_h($body) ?></textarea>
               <label class="chk"><input type="checkbox" name="draft" value="1"<?= strtolower((string) ($m['draft'] ?? 'true')) === 'true' ? ' checked' : '' ?>> Keep as a draft (not public)</label>
               <div class="actions"><button type="submit">Save</button><a class="btn ghost" href="/app_admin/?v=thoughts">Cancel</a></div>
