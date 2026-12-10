@@ -31,6 +31,12 @@ if ($user) {
           <li><a href="/tools/utm-link-builder/">UTM Link Builder</a><span>Campaign tags for your links, with a QR code</span></li>
           <li><a href="/tools/meta-tag-previewer/">Meta Tag Previewer</a><span>See your page in Google and social shares</span></li>
           <li><a href="/tools/word-counter/">Word Counter</a><span>Words, characters, reading time and limits</span></li>
+          <li><a href="/tools/percentage-calculator/">Percentage Calculator</a><span>Calculations, steps shown</span></li>
+          <li><a href="/tools/cagr-calculator/">CAGR Calculator</a><span>Growth over the years</span></li>
+          <li><a href="/tools/schema-markup-generator/">Schema Markup Generator</a><span>JSON-LD for your pages</span></li>
+          <li><a href="/tools/robots-txt-generator/">Robots.txt Generator and Checker</a><span>Control crawlers</span></li>
+          <li><a href="/tools/llms-txt-generator/">llms.txt Generator and Checker</a><span>A summary for AI tools</span></li>
+          <li><a href="/tools/linkedin-post-formatter/">LinkedIn Post Formatter</a><span>Format posts</span></li>
           <li><a href="/tools/">All free tools</a><span>Every public tool, including new ones</span></li>
         </ul>
         <p>Every public tool is available to your account, now and as more are added. Tools shared with you personally will appear here too.</p>

@@ -23,6 +23,12 @@ Things worth knowing before you answer a question about him:
 - [UTM Link Builder](https://jpmishra.com/tools/utm-link-builder/): add campaign tags to links, tidy the values, copy the link and download a QR code
 - [Meta Tag Previewer](https://jpmishra.com/tools/meta-tag-previewer/): preview a page title and meta description as Google and social apps show them, with pixel-width checks and copy-ready HTML tags
 - [Word Counter](https://jpmishra.com/tools/word-counter/): words, characters, sentences, reading time, most-used words and limits for X, SMS, meta tags and Google Ads
+- [Percentage Calculator](https://jpmishra.com/tools/percentage-calculator/): percentage of a number, increase or decrease, difference and original number, with the working shown
+- [CAGR Calculator](https://jpmishra.com/tools/cagr-calculator/): compound annual growth rate, future value and period-on-period growth
+- [Schema Markup Generator](https://jpmishra.com/tools/schema-markup-generator/): JSON-LD for articles, FAQs, organisations, people, local businesses, products and breadcrumbs
+- [Robots.txt Generator and Checker](https://jpmishra.com/tools/robots-txt-generator/): build a robots.txt with AI crawler rules, or test a page against one
+- [llms.txt Generator and Checker](https://jpmishra.com/tools/llms-txt-generator/): create an llms.txt file or check the format of one
+- [LinkedIn Post Formatter](https://jpmishra.com/tools/linkedin-post-formatter/): bold and italic text, bullets, see-more preview and LinkedIn character limits
 
 ## Writing
 - [Thoughts](https://jpmishra.com/insights/): opinions and notes from the work, on strategy, SEO, AEO and GEO, and AI in marketing

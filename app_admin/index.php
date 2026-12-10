@@ -282,6 +282,12 @@ adm_page('Private area', function () use ($v, $msgs, $notice, $error) {
             ['UTM Link Builder', '/tools/utm-link-builder/', 'Campaign tags, tidy values, copy link and QR code.'],
             ['Meta Tag Previewer', '/tools/meta-tag-previewer/', 'Google and social previews, pixel-width check, HTML tags.'],
             ['Word Counter', '/tools/word-counter/', 'Words, characters, reading time, keywords, platform limits.'],
+            ['Percentage Calculator', '/tools/percentage-calculator/', 'Percent of, change, difference, original number, with steps.'],
+            ['CAGR Calculator', '/tools/cagr-calculator/', 'CAGR, future value and period growth.'],
+            ['Schema Markup Generator', '/tools/schema-markup-generator/', 'JSON-LD for 7 types with field checks.'],
+            ['Robots.txt Generator and Checker', '/tools/robots-txt-generator/', 'robots.txt builder, AI crawler rules and page checker.'],
+            ['llms.txt Generator and Checker', '/tools/llms-txt-generator/', 'llms.txt builder and format checker.'],
+            ['LinkedIn Post Formatter', '/tools/linkedin-post-formatter/', 'Unicode bold and italic, lists, see-more preview, limits.'],
             ['Free tools page', '/tools/', 'The public page that lists all of them.'],
             ['Member sign-in', '/sub_login/', 'Register, sign in and password reset for customers and friends.'],
         ] as [$n, $u, $d]): ?>
