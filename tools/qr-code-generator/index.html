@@ -80,7 +80,7 @@
     <div class="row2"><div class="field"><label for="f-c-pre">Prefix</label><input id="f-c-pre" type="text" placeholder="Mr, Ms, Dr" autocomplete="off" maxlength="20"></div><div class="field"><label for="f-c-org">Organization</label><input id="f-c-org" type="text" placeholder="" autocomplete="off" maxlength="80" autocomplete="organization"></div></div>
     <div class="row2"><div class="field"><label for="f-c-first">First name</label><input id="f-c-first" type="text" placeholder="" autocomplete="off" maxlength="60"></div><div class="field"><label for="f-c-last">Last name</label><input id="f-c-last" type="text" placeholder="" autocomplete="off" maxlength="60"></div></div>
     <div class="row2"><div class="field"><label for="f-c-title">Title</label><input id="f-c-title" type="text" placeholder="" autocomplete="off" maxlength="80"></div><div class="field"><label for="f-c-email">Email</label><input id="f-c-email" type="email" placeholder="" autocomplete="off" maxlength="120"></div></div>
-    <div class="row2"><div class="field"><label for="f-c-phone">Phone</label><input id="f-c-phone" type="tel" placeholder="+91 98765 43210" autocomplete="off" maxlength="24"></div><div class="field"><label for="f-c-country">Country</label><input id="f-c-country" type="text" placeholder="" autocomplete="off" maxlength="60"></div></div>
+    <div class="row2"><div class="field"><label for="f-c-phone">Phone with country code</label><input id="f-c-phone" type="tel" placeholder="+91 98765 43210" autocomplete="off" maxlength="40"></div><div class="field"><label for="f-c-country">Country</label><input id="f-c-country" type="text" placeholder="" autocomplete="off" maxlength="60"></div></div>
     <div class="field"><label for="f-c-site">Website URL</label><input id="f-c-site" type="url" placeholder="https://example.com" autocomplete="off" inputmode="url" maxlength="300"></div>
   </div>
 </div>
@@ -90,7 +90,7 @@
 </div>
 <div class="qr-panel" id="panel-sms" data-type="sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
   <div class="qr-form">
-    <div class="field"><label for="f-sms-num">Phone number with country code</label><input id="f-sms-num" type="tel" placeholder="+91 98765 43210" autocomplete="off" maxlength="24"></div>
+    <div class="field"><label for="f-sms-num">Phone number with country code</label><input id="f-sms-num" type="tel" placeholder="+91 98765 43210" autocomplete="off" maxlength="40"></div>
     <div class="field"><label for="f-sms-msg">Text message</label><textarea id="f-sms-msg" maxlength="200" placeholder="Type the message that will be filled in"></textarea></div>
     <p class="qr-count" id="c-sms">0 / 200</p>
   </div>
@@ -103,7 +103,7 @@
   </div>
 </div>
 <div class="qr-panel" id="panel-phone" data-type="phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
-  <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" type="tel" placeholder="+91 98765 43210" autocomplete="off" maxlength="24"><p class="qr-help">Include the country code so the number works from anywhere.</p></div>
+  <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" type="tel" placeholder="+91 98765 43210" autocomplete="off" maxlength="40"><p class="qr-help">Include the country code so the number works from anywhere.</p></div>
 </div>
       <p class="qr-msg" id="qr-msg" role="status" aria-live="polite"></p>
     </form>
@@ -170,6 +170,6 @@
 <script src="/assets/js/config.js?v=10"></script>
 <script src="/assets/js/main.js?v=10" defer></script>
 <script src="/assets/js/qr.js?v=1" defer></script>
-<script src="/assets/js/qr-tool.js?v=1" defer></script>
+<script src="/assets/js/qr-tool.js?v=2" defer></script>
 </body>
 </html>

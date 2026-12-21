@@ -199,3 +199,7 @@
 @media (max-width: 880px) { .qr-grid .qr-side { position: static; } }
 .qr-form .f-text { min-height: 280px; }
 .qr-form .mono-out { min-height: 260px; }
+.chk-list h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+.u-notes li .chk-d { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
+.u-notes li strong { color: var(--text); }
+.u-notes li.bad strong { color: inherit; }

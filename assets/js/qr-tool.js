@@ -24,11 +24,25 @@
     if (v.length > 1500) return fail("That address is very long. Use a shorter link.");
     return good(v);
   }
+  var DIGIT_ZEROS = [0x660, 0x6F0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xE50, 0xFF10];
   function phone(raw, needPlus) {
-    var v = raw.trim().replace(/[\s().-]/g, "");
+    var v = String(raw).trim();
     if (!v) return fail("");
+    // digits typed in other scripts (Arabic, Devanagari, Odia, full-width and so on) become 0-9
+    v = Array.from(v).map(function (ch) {
+      var cp = ch.codePointAt(0);
+      for (var i = 0; i < DIGIT_ZEROS.length; i++) if (cp >= DIGIT_ZEROS[i] && cp <= DIGIT_ZEROS[i] + 9) return String(cp - DIGIT_ZEROS[i]);
+      return ch;
+    }).join("");
+    v = v.replace(/[\uFF0B\uFE62\u207A]/g, "+");                                   // look-alike plus signs
+    v = v.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, ""); // invisible direction marks that come with copied numbers
+    v = v.replace(/\(\s*0\s*\)/g, "");                                             // +44 (0) 7911 becomes +44 7911
+    v = v.replace(/[\s\u00A0\u2000-\u200A\u202F\u205F\u3000().\-\u2010-\u2015\u2212\/\u00B7\u2022]/g, "");
+    if (/^00[1-9]/.test(v)) v = "+" + v.slice(2);                                       // 00 44 ... is the international prefix
     if (needPlus && v.charAt(0) !== "+") return fail("Start with + and the country code, for example +91 98765 43210");
-    if (!/^\+?[0-9]{6,15}$/.test(v)) return fail("Enter a valid phone number, digits only (a leading + is fine).");
+    if (/[^0-9+]/.test(v) || v.lastIndexOf("+") > 0) return fail("Use digits only, with an optional + at the start. Letters and extensions are not supported.");
+    if (/^\+0/.test(v)) return fail("A country code does not start with 0. After the + put the country code, for example +44 or +971.");
+    if (!/^\+?[0-9]{6,15}$/.test(v)) return fail("A phone number has 6 to 15 digits including the country code.");
     return good(v);
   }
   function email(raw) {

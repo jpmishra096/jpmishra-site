@@ -36,6 +36,10 @@ if ($user) {
           <li><a href="/tools/schema-markup-generator/">Schema Markup Generator</a><span>JSON-LD for your pages</span></li>
           <li><a href="/tools/robots-txt-generator/">Robots.txt Generator and Checker</a><span>Control crawlers</span></li>
           <li><a href="/tools/llms-txt-generator/">llms.txt Generator and Checker</a><span>A summary for AI tools</span></li>
+          <li><a href="/tools/case-converter/">Case Converter</a><span>Change text case</span></li>
+          <li><a href="/tools/slug-generator/">Slug Generator</a><span>Clean URLs</span></li>
+          <li><a href="/tools/marketing-metrics-calculator/">Marketing Metrics Calculator</a><span>CTR, CPC, ROAS and more</span></li>
+          <li><a href="/tools/aeo-geo-page-checker/">AEO and GEO Page Checker</a><span>Is a page ready for AI answers</span></li>
           <li><a href="/tools/linkedin-post-formatter/">LinkedIn Post Formatter</a><span>Format posts</span></li>
           <li><a href="/tools/">All free tools</a><span>Every public tool, including new ones</span></li>
         </ul>
