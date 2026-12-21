@@ -1,8 +1,12 @@
+# Only files the website needs are in Git. Everything in Git is deployed to Hostinger.
+
 # Never commit secrets or live data
 api/_data/*
 !api/_data/index.html
 !api/_data/.htaccess
 private/
+api/config.php
+inc/admin-config.php
 *.log
 *.jsonl
 .DS_Store
@@ -11,22 +15,14 @@ Thumbs.db
 # One-time password helper: keep it out of git so it can never be deployed by accident
 app_admin/hash.php
 
-# local only
+# Local only: notes, docs, templates, drafts and leftovers. Stays on this PC, never deployed.
+_Local-Only/
 _to_delete/
-logo-final/
+Claude outputs/
 *.zip
-Organise-JPMishra.ps1
-
 
 # tool folders
 .agents/
 .claude/
 .git-old/
 node_modules/
-
-api/config.php
-inc/admin-config.php
-
-api/config.php
-inc/admin-config.php
-Claude outputs/
