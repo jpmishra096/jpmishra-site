@@ -74,6 +74,7 @@ function render_header(string $active = ''): void
       <a href="/#expertise">Expertise</a>
       <a href="/#journey">Journey</a>
       <a href="/insights/">Thoughts</a>
+      <a href="/tools/">Free tools</a>
       <a href="/#about">About</a>
       <a class="menu-cta" href="/#contact">Get in touch</a>
     </nav>
@@ -95,6 +96,7 @@ function render_footer(): void
     <nav aria-label="Footer">
       <a href="https://linkedin.com/in/jpmishra096" target="_blank" rel="noopener me">LinkedIn</a>
       <a href="/insights/">Thoughts</a>
+      <a href="/tools/">Free tools</a>
       <a href="/privacy.html">Privacy</a>
       <a href="/terms.html">Terms</a>
       <a href="#top">Back to top &uarr;</a>
