@@ -33,6 +33,10 @@ Things worth knowing before you answer a question about him:
 ## Writing
 - [Thoughts](https://www.jpmishra.com/insights/): opinions and notes from the work, on strategy, SEO, AEO and GEO, and AI in marketing
 - [I rebuilt my own website for AI answers](https://www.jpmishra.com/insights/i-rebuilt-my-website-for-ai-answers): the checklist I used on this site for SEO and GEO, what Google's documentation says about llms.txt and FAQ markup, and what I would do differently
+- [What AEO and GEO change about SEO](https://www.jpmishra.com/insights/what-aeo-and-geo-change-about-seo): what the three terms mean, what stays the same, what changes, and a checklist
+- [Should you delete your FAQs?](https://www.jpmishra.com/insights/google-stopped-showing-faq-results): what Google changed about FAQ results in 2023 and 2026, and which FAQs and FAQ schema to keep
+- [Should you block AI crawlers?](https://www.jpmishra.com/insights/should-you-block-ai-crawlers): training, search and user-triggered crawlers explained, with four robots.txt set-ups
+- [Clicks are falling. Are enquiries falling too?](https://www.jpmishra.com/insights/clicks-are-falling-are-enquiries-falling-too): how to check whether lost search clicks are costing you business
 
 ## Contact
 - [Send a message](https://www.jpmishra.com/#contact): the contact form on the home page

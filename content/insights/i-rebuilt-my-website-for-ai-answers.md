@@ -112,15 +112,15 @@ No. Google says its Search does not use these files and that you do not need the
 
 ### Is FAQ schema still worth adding?
 
-Not for rich results. Google stopped showing the FAQ rich result in Search on 7 May 2026. Questions and answers written in plain visible text still help readers, and that is the reason to keep them.
+Not for rich results. Google stopped showing the FAQ rich result in Search on 7 May 2026. Questions and answers written in plain visible text still help readers, and that is the reason to keep them. I explain how to choose in [should you delete your FAQs?](/insights/google-stopped-showing-faq-results)
 
 ### Should I block AI crawlers?
 
-That is a business decision. Blocking a search crawler can keep your pages out of that product's answers. Blocking a training crawler is separate. Read each provider's documentation, then decide per bot.
+That is a business decision. Blocking a search crawler can keep your pages out of that product's answers. Blocking a training crawler is separate. Read each provider's documentation, then decide per bot. I compare four set-ups in [should you block AI crawlers?](/insights/should-you-block-ai-crawlers)
 
 ### What is the difference between SEO, AEO and GEO?
 
-SEO aims at ranking in a list of links. AEO (answer engine optimisation) and GEO (generative engine optimisation) aim at being used or cited in a written answer. In practice they share most of their work: crawlable pages, useful content, and clear answers.
+SEO aims at ranking in a list of links. AEO (answer engine optimisation) and GEO (generative engine optimisation) aim at being used or cited in a written answer. In practice they share most of their work: crawlable pages, useful content, and clear answers. For a fuller comparison, read [what AEO and GEO change about SEO](/insights/what-aeo-and-geo-change-about-seo).
 
 ### How do I know whether any of this worked?
 
