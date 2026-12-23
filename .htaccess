@@ -15,8 +15,10 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://www.jpmishra.com%{REQUEST_URI} [L,R=301]
 
-  # www is the main address. The jpmishra.com -> www redirect is added here only after
-  # https://www.jpmishra.com is confirmed to load without redirecting (avoids a loop).
+  # www is the main address: jpmishra.com goes to www.jpmishra.com.
+  # Never add a www -> non-www redirect (here or in hPanel): the two together loop.
+  RewriteCond %{HTTP_HOST} ^jpmishra\.com$ [NC]
+  RewriteRule ^ https://www.jpmishra.com%{REQUEST_URI} [L,R=301]
 
   # One address per page: /index.html and /index.php go to /
   RewriteCond %{THE_REQUEST} \s/index\.(html|php)[\s?]
