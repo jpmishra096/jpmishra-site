@@ -13,14 +13,14 @@ ErrorDocument 404 /404.html
 
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-  RewriteRule ^ https://jpmishra.com%{REQUEST_URI} [L,R=301]
+  RewriteRule ^ https://www.jpmishra.com%{REQUEST_URI} [L,R=301]
 
-  RewriteCond %{HTTP_HOST} ^www\.jpmishra\.com$ [NC]
-  RewriteRule ^ https://jpmishra.com%{REQUEST_URI} [L,R=301]
+  # www is the main address. The jpmishra.com -> www redirect is added here only after
+  # https://www.jpmishra.com is confirmed to load without redirecting (avoids a loop).
 
   # One address per page: /index.html and /index.php go to /
   RewriteCond %{THE_REQUEST} \s/index\.(html|php)[\s?]
-  RewriteRule ^index\.(html|php)$ https://jpmishra.com/ [L,R=301]
+  RewriteRule ^index\.(html|php)$ https://www.jpmishra.com/ [L,R=301]
 
   # --- Insights (the only dynamic part of the site) ---
   RewriteCond %{REQUEST_FILENAME} !-f

@@ -70,7 +70,7 @@ function em_small(string $html): string
  */
 function em_html(array $o): string
 {
-    $base = rtrim((string) ($o['base'] ?? 'https://jpmishra.com'), '/');
+    $base = rtrim((string) ($o['base'] ?? 'https://www.jpmishra.com'), '/');
     $logo = $base . '/assets/img/email-logo.png';
     $pre = em_e((string) ($o['preheader'] ?? ''));
     $link = static fn(string $href, string $label): string => '<a href="' . em_e($href) . '" target="_blank" style="color:#9fe9c9;text-decoration:none;padding-right:18px;display:inline-block">' . em_e($label) . '</a>';
@@ -131,7 +131,7 @@ function em_html(array $o): string
 }
 
 /** Plain-text twin. $lines are joined with blank lines. */
-function em_text(string $title, array $lines, string $reason, string $base = 'https://jpmishra.com'): string
+function em_text(string $title, array $lines, string $reason, string $base = 'https://www.jpmishra.com'): string
 {
     return $title . "\n" . str_repeat('=', min(60, strlen($title))) . "\n\n"
         . implode("\n\n", $lines)

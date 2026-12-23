@@ -33,4 +33,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://jpmishra.com/sitemap.xml
+Sitemap: https://www.jpmishra.com/sitemap.xml

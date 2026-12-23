@@ -361,7 +361,7 @@ $mailed = false;
 
 if ($to !== '' && $fromAddr !== '') {
     $subject = "[$siteName] " . ($source === 'Chat assistant' ? 'Chat enquiry' : $topics[$topic]) . ": $name";
-    $base = rtrim((string) ($cfg['site_url'] ?? 'https://jpmishra.com'), '/');
+    $base = rtrim((string) ($cfg['site_url'] ?? 'https://www.jpmishra.com'), '/');
     [$bodyText, $bodyHtml] = em_enquiry_owner([
         'name' => $name, 'email' => $email, 'phone' => $phone, 'source' => $source, 'org' => $org, 'site' => $siteUrl,
         'topic' => $topics[$topic], 'when' => $when, 'message' => $message, 'ip' => $ip, 'ua' => $ua,

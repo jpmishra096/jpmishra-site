@@ -89,7 +89,7 @@
   $("#m-example").addEventListener("click", function () {
     T.value = "Free QR Code Generator: No Ads, No Sign-up (PNG, JPG, SVG)";
     D.value = "Make a free QR code for a link, PDF, contact, text, SMS, email or phone. No ads, no sign-up, nothing stored. Download PNG, JPG or SVG.";
-    U.value = "https://jpmishra.com/tools/qr-code-generator/"; S.value = "Jyoti Prakash Mishra"; update();
+    U.value = "https://www.jpmishra.com/tools/qr-code-generator/"; S.value = "Jyoti Prakash Mishra"; update();
   });
   $("#m-clear").addEventListener("click", function () { T.value = ""; D.value = ""; U.value = ""; S.value = ""; update(); T.focus(); });
   [T, D, U, S].forEach(function (el) { el.addEventListener("input", update); });

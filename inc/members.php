@@ -32,7 +32,7 @@ function mem_contact_cfg(): array
 
 function mem_base_url(): string
 {
-    $u = (string) (mem_contact_cfg()['site_url'] ?? 'https://jpmishra.com');
+    $u = (string) (mem_contact_cfg()['site_url'] ?? 'https://www.jpmishra.com');
     return rtrim($u, '/');
 }
 
